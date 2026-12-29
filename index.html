@@ -269,6 +269,37 @@
     @media(max-width:350px){.gallery-grid{grid-template-rows:250px 132px}.mobile-bar{padding-inline:9px}.mobile-bar .btn{padding-inline:9px}.mobile-bar span{font-size:.96rem}}
     @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}.enhanced .reveal{opacity:1;transform:none}}
   </style>
+  <script>
+    /* Meta Pixel (VM Real Estate): loaded only after the visitor accepts it. */
+    var PIXEL_ID='4273053692995493';
+    var CONSENT_KEY='lp_vm116_cookies';
+    function loadPixel(){
+      if(window.fbq)return;
+      !function(f,b,e,v,n,t,s)
+      {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+      n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+      if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+      n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;
+      s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}
+      (window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+      fbq('init',PIXEL_ID);
+      fbq('track','PageView');
+    }
+    function getConsent(){try{return localStorage.getItem(CONSENT_KEY);}catch(e){return null;}}
+    if(getConsent()==='accepted')loadPixel();
+  </script>
+  <style>
+    .cookie{position:fixed;left:18px;right:18px;bottom:18px;z-index:40;max-width:860px;margin:auto;background:var(--deep);color:var(--white);border-radius:5px;box-shadow:var(--shadow);padding:16px 20px;display:flex;gap:18px;align-items:center}
+    .cookie[hidden]{display:none}
+    .cookie p{flex:1;font-size:.85rem;line-height:1.5}
+    .cookie-actions{display:flex;gap:8px}
+    .cookie button{min-height:44px;padding:0 20px;border-radius:4px;border:1px solid var(--sage-light);background:transparent;color:var(--white);font-size:.9rem}
+    .cookie button:hover{background:var(--shade)}
+    .form-status.is-error{color:#9b2c1f}
+    .form-status a{text-decoration:underline}
+    .enquiry-form .btn:disabled{opacity:.6;cursor:wait}
+    @media(max-width:600px){.cookie{flex-direction:column;align-items:stretch;gap:12px;left:10px;right:10px;bottom:82px;padding:14px 16px}.cookie button{flex:1}}
+  </style>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -445,9 +476,9 @@
             <small>VM Real Estate · AMI 25280 · Portugal</small>
           </div>
         </div>
-        <form class="enquiry-form reveal" id="enquiry-form" action="mailto:geral@vmrealestate.pt" method="post" enctype="text/plain">
+        <form class="enquiry-form reveal" id="enquiry-form" method="post">
           <h3>Enquire about VM116</h3>
-          <p>Complete your details to prepare an email enquiry for the VM Real Estate team.</p>
+          <p>Complete your details and the VM Real Estate team will contact you about this property.</p>
           <div class="form-grid">
             <div class="field"><label for="name">Full name *</label><input id="name" name="Name" autocomplete="name" placeholder="Your name" required maxlength="100"></div>
             <div class="field"><label for="email">Email address *</label><input type="email" id="email" name="Email" autocomplete="email" placeholder="you@example.com" required maxlength="160"></div>
@@ -457,8 +488,8 @@
             <div class="field field-wide"><label for="message">Your message</label><textarea id="message" name="Message" placeholder="Tell us what you would like to know..." maxlength="1500"></textarea></div>
           </div>
           <label class="consent"><input type="checkbox" name="Privacy" required><span>I agree to VM Real Estate's <a href="https://www.vmrealestate.pt/pt/politica-privacidade" target="_blank" rel="noopener noreferrer">privacy policy</a> and wish to be contacted about this property. *</span></label>
-          <button type="submit" class="btn btn-primary">Prepare email enquiry <span class="arrow" aria-hidden="true">↗</span></button>
-          <p class="form-foot">This opens your email application with your enquiry ready to send. Prefer an online form? <a href="https://www.vmrealestate.pt/pt/imoveis/moradia-isolada-t5-braga-braga-venda-251" class="text-link" target="_blank" rel="noopener noreferrer">Use the original property listing.</a></p>
+          <button type="submit" class="btn btn-primary">Send enquiry <span class="arrow" aria-hidden="true">↗</span></button>
+          <p class="form-foot">Your enquiry goes directly to the VM Real Estate team. You can also <a href="https://www.vmrealestate.pt/pt/imoveis/moradia-isolada-t5-braga-braga-venda-251" class="text-link" target="_blank" rel="noopener noreferrer">view the original property listing.</a></p>
           <p id="form-status" class="form-status" role="status" aria-live="polite"></p>
         </form>
       </div>
@@ -490,6 +521,10 @@
     </div>
   </footer>
 
+  <div class="cookie" id="cookie-banner" role="region" aria-label="Cookie preferences" hidden>
+    <p>We use the Meta Pixel to measure our advertising, only with your consent. The page and the form work normally if you decline.</p>
+    <div class="cookie-actions"><button type="button" data-consent="declined">Decline</button><button type="button" data-consent="accepted">Accept</button></div>
+  </div>
   <div class="mobile-bar" aria-label="Quick enquiry"><span>€580,000</span><a href="#enquire" class="btn btn-primary">Request a viewing <span aria-hidden="true">↗</span></a></div>
 
   <dialog class="lightbox" id="lightbox" aria-labelledby="lightbox-title">
@@ -561,32 +596,65 @@
     view.addEventListener("touchstart",e=>{touchStart=e.changedTouches[0].clientX;},{passive:true});
     view.addEventListener("touchend",e=>{const delta=e.changedTouches[0].clientX-touchStart;if(Math.abs(delta)>60)showPhoto(active+(delta<0?1:-1));},{passive:true});
 
-    // GitHub Pages is static. This creates a real email draft rather than
-    // claiming that contact information has been submitted to a server.
+    // Cookie consent.
+    const banner=document.getElementById("cookie-banner");
+    if(!getConsent())banner.hidden=false;
+    banner.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{
+      const choice=b.dataset.consent;
+      try{localStorage.setItem(CONSENT_KEY,choice);}catch(e){}
+      banner.hidden=true;
+      if(choice==="accepted")loadPixel();
+    }));
+
+    // Ad origin: read when the page opens, sent with the enquiry.
+    const origin={};
+    const params=new URLSearchParams(window.location.search);
+    ["ad_id","adset_id","campaign_id","utm_source","utm_medium","utm_campaign","utm_content","utm_term"].forEach(k=>{
+      const v=(params.get(k)||"").trim().slice(0,200);
+      origin[k]=v.includes("{{")?"":v;
+    });
+
+    // The enquiry is sent to the VM Real Estate CRM (GoHighLevel inbound webhook).
+    const WEBHOOK_URL="https://services.leadconnectorhq.com/hooks/f3u6i9vfnyvDGpF6PwHs/webhook-trigger/lIEGpQnU8xkOXd0xL9eA";
     const form=document.getElementById("enquiry-form");
-    form.addEventListener("submit",function(e){
+    const status=document.getElementById("form-status");
+    const submit=form.querySelector("button[type=submit]");
+    const submitLabel=submit.innerHTML;
+    let sending=false;
+    form.addEventListener("submit",async function(e){
       e.preventDefault();
-      if(!form.reportValidity())return;
+      if(sending||!form.reportValidity())return;
+      sending=true;submit.disabled=true;submit.textContent="Sending…";
+      status.classList.remove("is-error");status.textContent="";
       const value=id=>document.getElementById(id).value.trim();
-      const subject="Property enquiry VM116 — "+value("interest");
-      const message=[
-        "Hello VM Real Estate,",
-        "",
-        "I am interested in the five-bedroom property in Escudeiros, Braga (reference VM116, asking price €580,000).",
-        "",
-        "Name: "+value("name"),
-        "Email: "+value("email"),
-        "Phone: "+(value("phone")||"Not provided"),
-        "Country of residence: "+(value("country")||"Not provided"),
-        "Enquiry: "+value("interest"),
-        "Message: "+(value("message")||"Please contact me with more information."),
-        "",
-        "I have read the privacy policy and agree to be contacted about this property.",
-        "Kind regards,",
-        value("name")
-      ].join("\r\n");
-      document.getElementById("form-status").textContent="Your email draft should open now. Please review and send it from your email application. If it does not open, use the contact links or the original listing.";
-      window.location.href="mailto:geral@vmrealestate.pt?subject="+encodeURIComponent(subject)+"&body="+encodeURIComponent(message);
+      const names=value("name").split(/\s+/);
+      const first=names[0]||"",last=names.slice(1).join(" ");
+      const phone=value("phone").replace(/[^\d+]/g,"").replace(/^00/,"+");
+      const eventId="lead-"+Date.now()+"-"+Math.random().toString(36).slice(2,8);
+      const payload=Object.assign({
+        name:value("name"),first_name:first,last_name:last,email:value("email"),phone:phone,
+        country:value("country"),interest:value("interest"),message:value("message"),
+        timestamp:new Date().toISOString(),
+        origem:"Landing Page VM116 (EN)",
+        imovel_referencia:"VM116",imovel_nome:"Moradia T5 Escudeiros, Braga",imovel_preco:"580000",
+        pagina_url:window.location.href,event_id:eventId,consentimento_rgpd:"Sim"
+      },origin);
+      const abort=new AbortController();
+      const timer=setTimeout(()=>abort.abort(),15000);
+      try{
+        const res=await fetch(WEBHOOK_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload),signal:abort.signal});
+        if(!res.ok)throw new Error("HTTP "+res.status);
+        if(typeof window.fbq==="function"){
+          fbq("track","Lead",{content_name:"Landing Page VM116 (EN)",content_category:"VM Real Estate"},{eventID:eventId});
+        }
+        form.reset();
+        status.textContent="Thank you. Your enquiry has been sent and the VM Real Estate team will contact you.";
+      }catch(err){
+        status.classList.add("is-error");
+        status.innerHTML='Sorry, we could not confirm that your enquiry was sent. Please try again, email <a href="mailto:geral@vmrealestate.pt?subject=Property%20enquiry%20VM116">geral@vmrealestate.pt</a> or call <a href="tel:+351965154618">+351 965 154 618</a>.';
+      }finally{
+        clearTimeout(timer);sending=false;submit.disabled=false;submit.innerHTML=submitLabel;
+      }
     });
     // Progressive, reduced-motion-aware scroll effects.
     if("IntersectionObserver" in window&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches){
